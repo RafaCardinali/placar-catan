@@ -1,86 +1,84 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { BotaoToque } from './componentes/BotaoToque'
-import { Icone } from './componentes/Icones'
-import type { Agir } from './componentes/Painel'
-import { Temas } from './componentes/Temas'
-import { useDeitada, useFormatoCelular } from './ganchos'
-import { carregarPreferencias, girar, salvarPreferencias } from './preferencias'
-import { carregar, salvar } from './regras/armazenamento'
-import type { Modo, Partida } from './regras/tipos'
-import { Fim } from './telas/Fim'
-import { Inicio } from './telas/Inicio'
-import { Jogo } from './telas/Jogo'
-import { NovaPartida } from './telas/NovaPartida'
+import { Icon } from './components/Icon'
+import type { Dispatch } from './components/Panel'
+import { ThemePicker } from './components/ThemePicker'
+import { TouchButton } from './components/TouchButton'
+import { useIsLandscape, useIsPhone } from './hooks'
+import { loadPreferences, rotate, savePreferences } from './preferences'
+import { load, save } from './rules/storage'
+import type { Match, Mode } from './rules/types'
+import { Final } from './screens/Final'
+import { Home } from './screens/Home'
+import { NewMatch } from './screens/NewMatch'
+import { Play } from './screens/Play'
 
-type Tela = { nome: 'inicio' } | { nome: 'nova'; modo: Modo } | { nome: 'partida' }
+type Screen = { name: 'home' } | { name: 'new'; mode: Mode } | { name: 'match' }
 
-// Lido uma única vez, antes de desenhar: a leitura apaga dados ilegíveis.
-const salva = carregar()
+// Read once, before the first render: loading clears unreadable data.
+const stored = load()
 
 export function App() {
-  const [partida, setPartida] = useState<Partida | null>(salva.partida)
-  const [tela, setTela] = useState<Tela>({ nome: 'inicio' })
-  const [prefs, setPrefs] = useState(carregarPreferencias)
-  const [descartada, setDescartada] = useState(salva.descartada)
-  const [falhouAoSalvar, setFalhouAoSalvar] = useState(false)
+  const [match, setMatch] = useState<Match | null>(stored.match)
+  const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  const [prefs, setPrefs] = useState(loadPreferences)
+  const [discarded, setDiscarded] = useState(stored.discarded)
+  const [saveFailed, setSaveFailed] = useState(false)
 
-  useEffect(() => setFalhouAoSalvar(!salvar(partida)), [partida])
+  useEffect(() => setSaveFailed(!save(match)), [match])
 
-  const celular = useFormatoCelular()
-  const posicao = useDeitada() ? 'paisagem' : 'retrato'
-  const giro = celular ? 0 : prefs.giro[posicao]
-  const girarTela = () => setPrefs((p) => girar(p, posicao))
+  const isPhone = useIsPhone()
+  const orientation = useIsLandscape() ? 'landscape' : 'portrait'
+  const rotation = isPhone ? 0 : prefs.rotation[orientation]
+  const rotateScreen = () => setPrefs((p) => rotate(p, orientation))
 
-  useEffect(() => salvarPreferencias(prefs), [prefs])
-  // No elemento raiz, para valer também nos diálogos, que o navegador desenha fora do palco.
+  useEffect(() => savePreferences(prefs), [prefs])
+  // Set on the root element so it also reaches dialogs, which the browser draws outside the stage.
   useLayoutEffect(() => {
-    const raiz = document.documentElement
-    raiz.dataset.tema = prefs.tema
-    raiz.dataset.giro = String(giro)
+    const root = document.documentElement
+    root.dataset.theme = prefs.theme
+    root.dataset.rotation = String(rotation)
     document.querySelector('meta[name=theme-color]')
-      ?.setAttribute('content', getComputedStyle(raiz).getPropertyValue('--tela').trim())
-  }, [prefs.tema, giro])
+      ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--background').trim())
+  }, [prefs.theme, rotation])
 
-  const temas = <Temas tema={prefs.tema} aoMudar={(tema) => setPrefs((p) => ({ ...p, tema }))} />
-  const agir: Agir = (acao) => setPartida((p) => p && acao(p))
-  const irParaInicio = () => setTela({ nome: 'inicio' })
-
-  const jogando = tela.nome === 'partida' && partida && !partida.encerrada
+  const themePicker = <ThemePicker theme={prefs.theme} onChange={(theme) => setPrefs((p) => ({ ...p, theme }))} />
+  const dispatch: Dispatch = (action) => setMatch((m) => m && action(m))
+  const goHome = () => setScreen({ name: 'home' })
+  const isPlaying = screen.name === 'match' && match && !match.finished
 
   return (
-    <div className="palco">
-      {!celular && !jogando && (
-        <BotaoToque className="girar" rotulo="Girar a tela" aoAcionar={girarTela}><Icone nome="girar" /> Girar</BotaoToque>
+    <div className="stage">
+      {!isPhone && !isPlaying && (
+        <TouchButton className="rotate-button" label="Girar a tela" onPress={rotateScreen}><Icon name="rotate" /> Girar</TouchButton>
       )}
-      {descartada && (
-        <p className="alerta" role="alert">
+      {discarded && (
+        <p className="alert" role="alert">
           A partida salva não pôde ser lida e foi descartada.
-          <button type="button" onClick={() => setDescartada(false)}>Fechar</button>
+          <button type="button" onClick={() => setDiscarded(false)}>Fechar</button>
         </p>
       )}
-      {falhouAoSalvar && (
-        <p className="alerta" role="alert">Este aparelho não está deixando salvar. Não feche o app até o fim da partida.</p>
+      {saveFailed && (
+        <p className="alert" role="alert">Este aparelho não está deixando salvar. Não feche o app até o fim da partida.</p>
       )}
-      {tela.nome === 'inicio' && (
-        <Inicio
-          temas={temas}
-          emAndamento={partida && !partida.encerrada ? partida : null}
-          aoContinuar={() => setTela({ nome: 'partida' })} aoCriar={(modo) => setTela({ nome: 'nova', modo })}
+      {screen.name === 'home' && (
+        <Home
+          ongoing={match && !match.finished ? match : null} themePicker={themePicker}
+          onResume={() => setScreen({ name: 'match' })} onCreate={(mode) => setScreen({ name: 'new', mode })}
         />
       )}
-      {tela.nome === 'nova' && (
-        <NovaPartida
-          modo={tela.modo} aoVoltar={irParaInicio}
-          aoComecar={(p) => { setPartida(p); setTela({ nome: 'partida' }) }}
+      {screen.name === 'new' && (
+        <NewMatch
+          mode={screen.mode} onBack={goHome}
+          onStart={(m) => { setMatch(m); setScreen({ name: 'match' }) }}
         />
       )}
-      {tela.nome === 'partida' && partida && (partida.encerrada
-        ? <Fim partida={partida} agir={agir} aoSair={irParaInicio} />
+      {screen.name === 'match' && match && (match.finished
+        ? <Final match={match} dispatch={dispatch} onExit={goHome} />
         : (
-          <Jogo
-            partida={partida} agir={agir} aoSair={irParaInicio} temas={temas} aoGirar={girarTela}
-            frenteAFrente={prefs.frenteAFrente}
-            aoMudarFrente={(frenteAFrente) => setPrefs((p) => ({ ...p, frenteAFrente }))}
+          <Play
+            match={match} dispatch={dispatch} onExit={goHome} themePicker={themePicker} onRotate={rotateScreen}
+            faceToFace={prefs.faceToFace}
+            onFaceToFaceChange={(faceToFace) => setPrefs((p) => ({ ...p, faceToFace }))}
           />
         ))}
     </div>

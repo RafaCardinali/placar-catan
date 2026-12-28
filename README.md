@@ -1,16 +1,31 @@
-# Placar CATAN
+# CATAN scoreboard
 
-Placar para CATAN (3 ou 4 jogadores) e CATAN Duelo (2 jogadores) em um único aparelho.
+A scoreboard for CATAN (3–4 players) and CATAN Duel (2 players) on a single tablet or phone. It counts every kind of point and shows where each one came from. The interface is in Brazilian Portuguese.
 
-A referência do que o app faz é a [spec](docs/superpowers/specs/2026-12-28-placar-catan-design.md).
+**Open the app:** https://rafacardinali.github.io/placar-catan/
 
-| Comando | O que faz |
+This is an unofficial fan project. It is not affiliated with or endorsed by CATAN GmbH, and uses no official art. CATAN is a trademark of CATAN GmbH.
+
+## Install on a tablet or phone
+
+Open the link above once with internet access. After that it works offline.
+
+- **Android (Chrome):** menu ⋮ → *Add to Home screen* → *Install*.
+- **iPhone and iPad (Safari):** Share → *Add to Home Screen*.
+
+Matches are stored only on the device.
+
+## Development
+
+The [spec](docs/superpowers/specs/2026-12-28-catan-scoreboard-design.md) is the reference for what the app does.
+
+| Command | What it does |
 |---|---|
-| `npm install` | instala as dependências |
-| `npm run dev` | abre o app para desenvolvimento |
-| `npm test` | testa as regras e o salvamento |
-| `npm run build` | gera o app pronto na pasta `dist` |
-| `npm run preview` | abre o app pronto em http://localhost:4173 |
-| `npm run icones` | refaz os ícones |
+| `npm install` | installs the dependencies |
+| `npm run dev` | opens the app for development |
+| `npm test` | tests the rules, storage and preferences |
+| `npm run build` | builds the app into `dist` |
+| `npm run preview` | serves the build at http://localhost:4173 |
+| `npm run icons` | regenerates the icons |
 
-Para instalar em um tablet ou celular, a pasta `dist` precisa estar em um endereço `https`.
+Every push to `main` runs the tests and publishes the app if they pass. Commit messages are in English and follow [Conventional Commits](https://www.conventionalcommits.org/).
