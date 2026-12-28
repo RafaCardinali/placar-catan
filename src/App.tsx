@@ -3,7 +3,8 @@ import { Icon } from './components/Icon'
 import type { Dispatch } from './components/Panel'
 import { ThemePicker } from './components/ThemePicker'
 import { TouchButton } from './components/TouchButton'
-import { useIsLandscape, useIsPhone } from './hooks'
+import { ViewPicker } from './components/ViewPicker'
+import { useIsLandscape, useLayout } from './hooks'
 import { loadPreferences, rotate, savePreferences } from './preferences'
 import { load, save } from './rules/storage'
 import type { Match, Mode } from './rules/types'
@@ -26,9 +27,9 @@ export function App() {
 
   useEffect(() => setSaveFailed(!save(match)), [match])
 
-  const isPhone = useIsPhone()
+  const layout = useLayout(prefs.view)
   const orientation = useIsLandscape() ? 'landscape' : 'portrait'
-  const rotation = isPhone ? 0 : prefs.rotation[orientation]
+  const rotation = layout === 'tablet' ? prefs.rotation[orientation] : 0
   const rotateScreen = () => setPrefs((p) => rotate(p, orientation))
 
   useEffect(() => savePreferences(prefs), [prefs])
@@ -37,18 +38,26 @@ export function App() {
     const root = document.documentElement
     root.dataset.theme = prefs.theme
     root.dataset.rotation = String(rotation)
+    root.dataset.layout = layout
     document.querySelector('meta[name=theme-color]')
       ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--background').trim())
-  }, [prefs.theme, rotation])
+  }, [prefs.theme, rotation, layout])
 
-  const themePicker = <ThemePicker theme={prefs.theme} onChange={(theme) => setPrefs((p) => ({ ...p, theme }))} />
+  const settings = (
+    <>
+      <ThemePicker theme={prefs.theme} onChange={(theme) => setPrefs((p) => ({ ...p, theme }))} />
+      {layout !== 'phone' && (
+        <ViewPicker view={prefs.view} onChange={(view) => setPrefs((p) => ({ ...p, view }))} />
+      )}
+    </>
+  )
   const dispatch: Dispatch = (action) => setMatch((m) => m && action(m))
   const goHome = () => setScreen({ name: 'home' })
   const isPlaying = screen.name === 'match' && match && !match.finished
 
   return (
     <div className="stage">
-      {!isPhone && !isPlaying && (
+      {layout === 'tablet' && !isPlaying && (
         <TouchButton className="rotate-button" label="Girar a tela" onPress={rotateScreen}><Icon name="rotate" /> Girar</TouchButton>
       )}
       {discarded && (
@@ -62,7 +71,7 @@ export function App() {
       )}
       {screen.name === 'home' && (
         <Home
-          ongoing={match && !match.finished ? match : null} themePicker={themePicker}
+          ongoing={match && !match.finished ? match : null} settings={settings}
           onResume={() => setScreen({ name: 'match' })} onCreate={(mode) => setScreen({ name: 'new', mode })}
         />
       )}
@@ -76,8 +85,8 @@ export function App() {
         ? <Final match={match} dispatch={dispatch} onExit={goHome} />
         : (
           <Play
-            match={match} dispatch={dispatch} onExit={goHome} themePicker={themePicker} onRotate={rotateScreen}
-            faceToFace={prefs.faceToFace}
+            match={match} dispatch={dispatch} onExit={goHome} settings={settings} onRotate={rotateScreen}
+            layout={layout} faceToFace={prefs.faceToFace}
             onFaceToFaceChange={(faceToFace) => setPrefs((p) => ({ ...p, faceToFace }))}
           />
         ))}

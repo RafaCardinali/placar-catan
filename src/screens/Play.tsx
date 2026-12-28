@@ -1,22 +1,24 @@
 import { useState, type ReactNode } from 'react'
 import { colorStyle } from '../colors'
+import { DesktopBoard } from '../components/DesktopBoard'
 import { Dialog } from '../components/Dialog'
+import { HistoryList } from '../components/HistoryList'
 import { Icon } from '../components/Icon'
 import { Panel, type Dispatch } from '../components/Panel'
 import { TouchButton } from '../components/TouchButton'
-import { useIsPhone, useWakeLock } from '../hooks'
+import { useWakeLock } from '../hooks'
+import type { Layout } from '../layout'
 import { finish, keepPlaying, pendingGoal, total, undo } from '../rules/match'
 import type { Counter, Match } from '../rules/types'
 import { HOLDER_LABEL, describeAction, labelOf, pointsText } from '../texts'
 
 const COMPARED: Counter[] = ['trade', 'strength', 'skill', 'progress']
 
-export function Play({ match, dispatch, faceToFace, onFaceToFaceChange, onRotate, themePicker, onExit }: {
-  match: Match; dispatch: Dispatch; faceToFace: boolean; onFaceToFaceChange: (v: boolean) => void
-  onRotate: () => void; themePicker: ReactNode; onExit: () => void
+export function Play({ match, dispatch, layout, faceToFace, onFaceToFaceChange, onRotate, settings, onExit }: {
+  match: Match; dispatch: Dispatch; layout: Layout; faceToFace: boolean
+  onFaceToFaceChange: (v: boolean) => void; onRotate: () => void; settings: ReactNode; onExit: () => void
 }) {
   useWakeLock()
-  const isPhone = useIsPhone()
   const [selected, setSelected] = useState(match.players[0].id)
   // Remembers which side of the table opened the menu, so it faces whoever tapped.
   const [open, setOpen] = useState<{ what: 'menu' | 'history'; flipped: boolean } | null>(null)
@@ -24,7 +26,7 @@ export function Play({ match, dispatch, faceToFace, onFaceToFaceChange, onRotate
   const { players, mode, goal, history, state } = match
   // In the duel, with everyone facing the same way, both panels sit side by side.
   const topCount = mode === 'duel' && faceToFace ? 1 : 2
-  const isFlipped = (i: number) => !isPhone && faceToFace && i < topCount
+  const isFlipped = (i: number) => layout === 'tablet' && faceToFace && i < topCount
   const pendingId = pendingGoal(match)
   const pendingIndex = players.findIndex((p) => p.id === pendingId)
 
@@ -33,7 +35,7 @@ export function Play({ match, dispatch, faceToFace, onFaceToFaceChange, onRotate
       <TouchButton disabled={!history.length} onPress={() => dispatch(undo)}><Icon name="undo" /> Desfazer</TouchButton>
       <span className="last-action">{history.length ? describeAction(match, history.at(-1)!) : 'Toque em + para pontuar'}</span>
       <span className="goal">Meta <b>{goal}</b></span>
-      {!isPhone && <TouchButton label="Girar a tela" onPress={onRotate}><Icon name="rotate" /></TouchButton>}
+      {layout === 'tablet' && <TouchButton label="Girar a tela" onPress={onRotate}><Icon name="rotate" /></TouchButton>}
       <TouchButton label="Menu" onPress={() => setOpen({ what: 'menu', flipped })}><Icon name="menu" /></TouchButton>
     </div>
   )
@@ -43,7 +45,10 @@ export function Play({ match, dispatch, faceToFace, onFaceToFaceChange, onRotate
 
   return (
     <>
-      {isPhone ? (
+      {layout === 'desktop' && (
+        <DesktopBoard match={match} dispatch={dispatch} onMenu={() => setOpen({ what: 'menu', flipped: false })} />
+      )}
+      {layout === 'phone' && (
         <main className="phone">
           <div className="tabs" role="tablist" aria-label="Jogadores">
             {players.map((p) => (
@@ -78,7 +83,8 @@ export function Play({ match, dispatch, faceToFace, onFaceToFaceChange, onRotate
           {panel(Math.max(0, players.findIndex((p) => p.id === selected)))}
           {bar(false)}
         </main>
-      ) : (
+      )}
+      {layout === 'tablet' && (
         <main className="table">
           <div className="side">{players.slice(0, topCount).map((_, i) => panel(i))}</div>
           {faceToFace && <div className="strip">{bar(false)}{bar(true)}</div>}
@@ -104,10 +110,10 @@ export function Play({ match, dispatch, faceToFace, onFaceToFaceChange, onRotate
 
       {!pendingId && open?.what === 'menu' && (
         <Dialog title="Partida" flipped={open.flipped} onClose={() => setOpen(null)}>
-          {themePicker}
+          {settings}
           <div className="actions">
             <button type="button" onClick={() => setOpen({ ...open, what: 'history' })}>Ver histórico</button>
-            {!isPhone && (
+            {layout === 'tablet' && (
               <button type="button" onClick={() => { onFaceToFaceChange(!faceToFace); setOpen(null) }}>
                 {faceToFace ? 'Virar todos para o mesmo lado' : 'Virar cada painel para o seu jogador'}
               </button>
@@ -120,16 +126,7 @@ export function Play({ match, dispatch, faceToFace, onFaceToFaceChange, onRotate
       )}
       {!pendingId && open?.what === 'history' && (
         <Dialog title="Histórico" flipped={open.flipped} onClose={() => setOpen(null)}>
-          {history.length === 0 ? <p>Nenhum ponto lançado ainda.</p> : (
-            <ol className="history" tabIndex={0}>
-              {history.map((a, i) => (
-                <li key={i}>
-                  <time>{new Date(a.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time>
-                  {describeAction(match, a)}
-                </li>
-              )).reverse()}
-            </ol>
-          )}
+          <HistoryList match={match} />
           <div className="actions"><button type="button" className="primary" onClick={() => setOpen(null)}>Fechar</button></div>
         </Dialog>
       )}

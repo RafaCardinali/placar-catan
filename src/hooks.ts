@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
+import { pickLayout, type Layout, type View } from './layout'
 
 function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
@@ -11,9 +12,13 @@ function useMediaQuery(query: string): boolean {
   )
 }
 
-/** True on a phone, upright or on its side: shortest side under 600 px or longest side under 768 px. */
-export const useIsPhone = () =>
-  useMediaQuery('(max-width: 599px), (max-height: 599px), (max-width: 767px) and (max-height: 767px)')
+/** Follows the device and the window size, and changes as they do. */
+export function useLayout(view: View): Layout {
+  const hasMouse = useMediaQuery('(hover: hover) and (pointer: fine)')
+  const isSmall = useMediaQuery('(max-width: 599px), (max-height: 599px), (max-width: 767px) and (max-height: 767px)')
+  const isNarrow = useMediaQuery('(max-width: 799px)')
+  return pickLayout(view, { hasMouse, isSmall, isNarrow })
+}
 
 export const useIsLandscape = () => useMediaQuery('(orientation: landscape)')
 
