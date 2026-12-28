@@ -76,7 +76,7 @@ In both games the goal ranges from 3 to 20.
 
 ### 5.2 Match on a tablet
 
-[requested] All the information faces the same way. With the screen in landscape the content is rotated 90°, so it reads upright for someone using the tablet vertically.
+[requested] All the information faces the same way and opens upright, in landscape and in portrait. An earlier version opened rotated 90° in landscape; on a real tablet that showed everything sideways.
 
 ```
 ┌───────────────┬───────────────┐
@@ -93,7 +93,7 @@ In both games the goal ranges from 3 to 20.
 └───────────────────────────────┘
 ```
 
-- **Rotate** [proposed]: a button on every tablet screen turns everything by 90° per tap. The app remembers one position for landscape and another for portrait. Defaults: 90° in landscape, 0° in portrait.
+- **Rotate** [proposed]: a button on every tablet screen turns everything by 90° per tap. The app remembers one position for landscape and another for portrait. Both start upright (0°). The 90° that the earlier version stored by itself in landscape is discarded once; any other stored position is kept.
 - Menu, announcements and history rotate along.
 - With 3 players: two panels on top and a wider one below.
 - In the Duel: both panels side by side, with the same counters at the same height.
@@ -190,7 +190,7 @@ In both games the goal ranges from 3 to 20.
 10. The app opens and works in airplane mode after the first visit.
 11. On a tablet with 4 players everything fits without scrolling at 1024 × 768, in landscape or portrait.
 12. On a 375 px wide phone nothing is cut off and there is no sideways scrolling.
-13. In landscape every panel is rotated 90° facing the same way; each tap on Rotate adds 90°.
+13. In landscape and portrait every panel opens upright, facing the same way; each tap on Rotate adds 90°.
 14. The chosen theme, rotation and screen format remain after closing and reopening the app.
 15. On a computer the match opens upright, with every player visible without scrolling at 1366 × 650, 1440 × 900 and 1920 × 950.
 16. A whole match can be scored with the keyboard alone, and shortcuts do nothing while a dialog is open.

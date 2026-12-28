@@ -15,23 +15,29 @@ export interface Preferences {
 }
 
 export const DEFAULTS: Preferences = {
-  theme: 'breeze', rotation: { landscape: 1, portrait: 0 }, faceToFace: false, view: 'auto',
+  theme: 'breeze', rotation: { landscape: 0, portrait: 0 }, faceToFace: false, view: 'auto',
 }
 
 const KEY = 'catan-scoreboard:preferences'
+/** Version 1 had no number, and stored 90° in landscape without anyone choosing it. */
+const VERSION = 2
 
 export function parsePreferences(text: string | null): Preferences {
   let x: any
   try { x = JSON.parse(text ?? 'null') } catch { return DEFAULTS }
   const rotation = (o: Orientation): Rotation =>
     ([0, 1, 2, 3].includes(x?.rotation?.[o]) ? x.rotation[o] : DEFAULTS.rotation[o])
+  const landscape = rotation('landscape')
+  const isOldDefault = x?.version === undefined && landscape === 1
   return {
     theme: Object.hasOwn(THEMES, x?.theme ?? '') ? x.theme : DEFAULTS.theme,
-    rotation: { landscape: rotation('landscape'), portrait: rotation('portrait') },
+    rotation: { landscape: isOldDefault ? DEFAULTS.rotation.landscape : landscape, portrait: rotation('portrait') },
     faceToFace: x?.faceToFace === true,
     view: Object.hasOwn(VIEWS, x?.view ?? '') ? x.view : DEFAULTS.view,
   }
 }
+
+export const serializePreferences = (p: Preferences) => JSON.stringify({ ...p, version: VERSION })
 
 export const rotate = (p: Preferences, orientation: Orientation): Preferences => ({
   ...p, rotation: { ...p.rotation, [orientation]: ((p.rotation[orientation] + 1) % 4) as Rotation },
@@ -42,5 +48,5 @@ export function loadPreferences(): Preferences {
 }
 
 export function savePreferences(p: Preferences) {
-  try { localStorage.setItem(KEY, JSON.stringify(p)) } catch { /* lasts only until the app closes */ }
+  try { localStorage.setItem(KEY, serializePreferences(p)) } catch { /* lasts only until the app closes */ }
 }
