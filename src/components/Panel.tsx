@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { colorStyle } from '../colors'
 import { canChange, canUpgradeToCity, change, pointSources, rulesFor, total, upgradeToCity } from '../rules/match'
 import type { Counter, Match, Player } from '../rules/types'
@@ -11,9 +12,13 @@ export type Dispatch = (action: (m: Match) => Match) => void
 /** Counters that turn straight into points; the others are contested or informative. */
 const DIRECT: Counter[] = ['settlements', 'cities', 'cards']
 
-export function Panel({ match, player, dispatch, flipped }: {
-  match: Match; player: Player; dispatch: Dispatch; flipped?: boolean
+export function Panel({ match, player, dispatch, flipped, currentRow }: {
+  match: Match; player: Player; dispatch: Dispatch; flipped?: boolean; currentRow?: number
 }) {
+  const current = useRef<HTMLLIElement>(null)
+  // The braces matter: scrollIntoView returns a promise, which React would take for a cleanup function.
+  useEffect(() => { current.current?.scrollIntoView({ block: 'nearest' }) }, [currentRow])
+
   const { id, name, color } = player
   const { state, mode, goal } = match
   const rules = rulesFor(mode)
@@ -40,13 +45,16 @@ export function Panel({ match, player, dispatch, flipped }: {
           </TouchButton>
         </div>
         <ul className="rows">
-          {rules.counters.map((d) => {
+          {rules.counters.map((d, i) => {
             const value = state.counters[id][d.id]!
             const earned = sources.find((s) => s.source === d.id)?.points
             const note = state.holders[d.id] === id ? `★ ${HOLDER_LABEL[d.id]}`
               : d.id === 'progress' ? `Mão de até ${rules.handLimit!(state, id)} cartas` : null
             return (
-              <li key={d.id} className={`row ${DIRECT.includes(d.id) ? 'direct' : 'contested'}`}>
+              <li
+                key={d.id} ref={i === currentRow ? current : undefined}
+                className={`row ${DIRECT.includes(d.id) ? 'direct' : 'contested'} ${i === currentRow ? 'current' : ''}`}
+              >
                 <Icon name={d.id} />
                 <span className="label">{d.label}{note && <small>{note}</small>}</span>
                 <TouchButton

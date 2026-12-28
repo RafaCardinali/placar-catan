@@ -10,6 +10,7 @@ Legend: **[requested]** = asked for by the user. **[proposed]** = suggested deci
 - [requested] It counts every kind of point, not only victory points.
 - [requested] It is easy to manage during the game.
 - [requested] A single device, preferably a tablet, on which everyone scores.
+- [requested] A dedicated desktop screen, besides tablet and phone.
 
 **Success:** a whole match is recorded without paper, and at any moment the table can see what each player has and where every point came from.
 
@@ -102,21 +103,45 @@ In both games the goal ranges from 3 to 20.
 ### 5.3 Match on a phone [proposed]
 - Everyone's total at the top. Below it, the full panel of the selected player; tapping a name switches panels.
 - In the Duel, a table compares both players and the panel edits the selected one.
-- Used when the shortest side is under 600 px or the longest is under 768 px. Phones have no rotation control: the screen follows the device.
+- Used on touch devices whose shortest side is under 600 px or longest is under 768 px, and in computer windows narrower than 800 px. Phones have no rotation control: the screen follows the device.
 
-### 5.4 Player panel
+### 5.4 Match on a computer
+
+[requested] A screen of its own for computers. It is also suited to showing the score on a TV or projector.
+
+```
+┌──────────────────────────────────────────────────────────┐
+│ CATAN   Goal 10                            ↶ Undo   Menu │
+├──────────┬──────────┬──────────┬──────────┬──────────────┤
+│ ANA   8  │ BIA   6  │ CAIO  7  │ DAVI  5  │ History      │
+│ ⬢⬢⬢⬢⬢    │ ⬢⬢⬢⬢⬢    │ ⬢⬢⬢⬢⬢    │ ⬢⬢⬢⬢⬢    │ 20:14 Ana …  │
+│ Settl. 2 │ Settl. 2 │ Settl. 3 │ Settl. 1 │ 20:12 Bia …  │
+│ Cities 2 │ Cities 1 │ Cities 1 │ Cities 2 │              │
+│ Road   6 │ Road   4 │ Road   2 │ Road   4 │ Shortcuts    │
+└──────────┴──────────┴──────────┴──────────┴──────────────┘
+```
+
+- Always upright: no rotation and no panels turned towards players.
+- All players side by side, with the same counters at the same height. In narrower windows, 4 players become two rows of two.
+- The history and the list of shortcuts stay visible on the right when there is room; otherwise the bar shows the last action and the full history is in the menu.
+- [proposed] Keyboard: arrows pick the player and the counter, `+` and `−` change it, `C` upgrades to a city and `Ctrl+Z` undoes. The picked row is outlined. The first arrow, `+` or `−` only shows where the selection is, so nothing changes by accident.
+- Home, new match and final score use the width of the window, in two columns where it helps.
+
+**Choosing the screen** [proposed]: with a mouse or trackpad as the main pointer the app opens the computer screen; with touch, the tablet or phone one. "Screen format", on the home screen and in the menu, can force *Computer* or *Tablet*, and the choice is remembered.
+
+### 5.5 Player panel
 - The total stands out.
 - Each row shows the counter, the − and + buttons and how many victory points it earns.
 - "Upgraded to city" button: removes 1 settlement and adds 1 city in one tap. Disabled without settlements or at the city limit.
 - Bonuses and advantages are shown with ★ and text, never by color alone.
 
-### 5.5 End of the match
+### 5.6 End of the match
 - When someone reaches the goal, an announcement shows their name and the options to finish or keep playing.
 - The app does not finish on its own, because a win only counts on the player's own turn. The panel of whoever reached the goal stays marked.
 - After "keep playing", the announcement only returns if the player drops below the goal and reaches it again.
 - The final screen shows the breakdown of everyone's points and offers a new match with the same players. It is also possible to go back to a match ended by mistake, or to finish from the menu before the goal.
 
-### 5.6 Colors and themes [requested]
+### 5.7 Colors and themes [requested]
 
 - Pastel tones instead of strong colors, including the player colors and the app icon.
 - Four themes: **Breeze** (default, light aqua), **Lavender**, **Sand** and **Night** (dark, soft tones).
@@ -130,7 +155,7 @@ In both games the goal ranges from 3 to 20.
 - **Saving:** automatic on every tap. Closing the app or restarting the device does not lose the match. Unreadable saved data is discarded with a notice.
 - **Screen stays on** during a match when the device allows it; otherwise the app works as usual.
 - **Offline** after the first visit.
-- **Touch:** buttons of at least 48 px; several players can tap at once. A tap never triggers what opens under the finger, such as the goal announcement.
+- **Touch:** buttons of at least 48 px (40 px on the computer screen, which is used with a mouse); several players can tap at once. A tap never triggers what opens under the finger, such as the goal announcement.
 - **Language:** the interface is in Brazilian Portuguese. [requested] Code, commits and documentation are in English.
 
 ## 7. Approaches
@@ -166,9 +191,11 @@ In both games the goal ranges from 3 to 20.
 11. On a tablet with 4 players everything fits without scrolling at 1024 × 768, in landscape or portrait.
 12. On a 375 px wide phone nothing is cut off and there is no sideways scrolling.
 13. In landscape every panel is rotated 90° facing the same way; each tap on Rotate adds 90°.
-14. The chosen theme and rotation remain after closing and reopening the app.
+14. The chosen theme, rotation and screen format remain after closing and reopening the app.
+15. On a computer the match opens upright, with every player visible without scrolling at 1366 × 650, 1440 × 900 and 1920 × 950.
+16. A whole match can be scored with the keyboard alone, and shortcuts do nothing while a dialog is open.
 
-Rules (1–8) have automated tests; screens (9–14) are checked in a browser. Testing on a real tablet is up to the user.
+Rules (1–8) have automated tests; screens (9–16) are checked in a browser. Testing on a real tablet is up to the user.
 
 ## 10. Where the rules came from
 
